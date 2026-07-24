@@ -90,9 +90,13 @@ jobs:
             echo "::group::$name  ($repo/$path @ ${sha:0:12})"
             tmp=$(mktemp -d)
             gh api "repos/$repo/tarball/$sha" > "$tmp/src.tar.gz"
-            tar -xzf "$tmp/src.tar.gz" -C "$tmp"
-            top=$(tar -tzf "$tmp/src.tar.gz" | head -1 | cut -d/ -f1)
-            src="$tmp/$top/$path"
+            # --strip-components=1 drops GitHub's single top-level dir (owner-repo-sha/),
+            # so the source path is deterministic without listing the archive. Avoid
+            # `tar -tzf | head`: head closes the pipe early and tar's SIGPIPE write error
+            # trips `set -o pipefail`.
+            mkdir -p "$tmp/extract"
+            tar -xzf "$tmp/src.tar.gz" -C "$tmp/extract" --strip-components=1
+            src="$tmp/extract/$path"
             if [ ! -d "$src" ]; then
               echo "::error::path '$path' not found in $repo@$sha"
               exit 1
