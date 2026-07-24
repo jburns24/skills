@@ -50,14 +50,15 @@ jobs:
           scope: jburns24/skills
           identity: tagger
 
-      # NOTE: On first-ever release of a skill, default_bump: false will NOT create a tag
-      # because no prior tag with the matching prefix exists to bump from.
-      # Seed each skill's first tag manually:
-      #   git tag <skill>-v0.0.0 && git push origin <skill>-v0.0.0
-      # Or temporarily set default_bump: patch for the initial release.
+      # default_bump: patch guarantees a tag on every change to a skill dir, including a
+      # skill's first-ever release. With no prior tag the action synthesizes a 0.0.0
+      # baseline pointing at HEAD, so it sees 0 commits and finds no conventional bump;
+      # default_bump: false would then skip tagging entirely (the first-release gap).
+      # patch makes it fall back to 0.0.0 -> 0.0.1 and tag, and also ensures vendored
+      # updates (which land as non-feat/fix `chore:` commits) still get republished.
       - name: Push semver tag
         uses: mathieudutour/github-tag-action@a22cf08638b34d5badda920f9daf6e72c477b07b # v6.2
         with:
           github_token: ${{ steps.sts.outputs.token }}
           tag_prefix: ${{ steps.skill-name.outputs.name }}-v
-          default_bump: false
+          default_bump: patch
