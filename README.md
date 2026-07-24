@@ -37,6 +37,30 @@ template/
   marketplace.json     # Plugin bundle config
 ```
 
+## Remote skill catalog
+
+`catalog.yaml` (repo root) is a human-readable manifest of remote agent skills
+that live in other GitHub repos and can later be vendored into `skills/<name>/`.
+It is the single source of truth — each entry pins a resolved commit `sha` so
+references stay reproducible.
+
+Manage it with `scripts/catalog.py` (uses PyYAML and the `gh` CLI):
+
+```bash
+# Add a skill (resolves the ref → SHA via gh, then appends an entry)
+uv run scripts/catalog.py add anthropics/skills --path skills/mcp-builder --ref main
+
+uv run scripts/catalog.py list                 # aligned table (--json for machine output)
+uv run scripts/catalog.py show mcp-builder      # full details for one entry
+uv run scripts/catalog.py update mcp-builder    # re-resolve ref → latest SHA (--all for every entry)
+uv run scripts/catalog.py remove mcp-builder    # delete an entry
+uv run scripts/catalog.py validate              # schema check (non-zero exit on failure; CI-friendly)
+```
+
+Each entry requires `name` (the unique primary key), `repo` (`owner/repo`),
+`path`, `ref`, and `sha`; `description` and `updated` are optional. Actual
+vendoring/copying is out of scope for this tool.
+
 ## Platform
 
 - Spec: https://agentskills.io/specification

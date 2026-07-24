@@ -1,0 +1,14 @@
+# Remote skill catalog — human-authored manifest of remote agent skills tracked
+# by this repo. Managed by scripts/catalog.py (CRUD + gh-based SHA pinning).
+# NOTE: writes via the tool round-trip through PyYAML and drop comments.
+#
+# Example entry:
+#   - name: some-skill                 # local name → maps to skills/<name>/ when vendored
+#     repo: owner/repo                 # source GitHub repo
+#     path: skills/some-skill          # subpath of the skill within the source repo
+#     ref: main                        # requested branch/tag/ref
+#     sha: 1a2b3c4...                  # resolved commit SHA (full 40-char, pinned)
+#     description: "short human note"  # optional
+#     updated: "2026-07-23T00:00:00Z"  # optional, set when sha was last resolved
+version: 1
+skills: []
