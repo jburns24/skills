@@ -61,6 +61,22 @@ Each entry requires `name` (the unique primary key), `repo` (`owner/repo`),
 `path`, `ref`, and `sha`; `description` and `updated` are optional. Actual
 vendoring/copying is out of scope for this tool.
 
+Annotated example entry:
+
+```yaml
+- name: some-skill          # local name → maps to skills/<name>/ when vendored
+  repo: owner/repo          # source GitHub repo
+  path: skills/some-skill   # subpath of the skill within the source repo
+  ref: main                 # requested branch/tag/ref
+  sha: 1a2b3c4...           # resolved commit SHA (full 40-char, pinned)
+  description: "short note"  # optional
+  updated: "2026-07-23T00:00:00Z"  # optional, set when sha was last resolved
+```
+
+> **Note:** `catalog.yaml` is machine-managed — tool writes round-trip through
+> PyYAML and strip all comments, so keep field documentation here rather than
+> inline in the manifest.
+
 ## Platform
 
 - Spec: https://agentskills.io/specification
