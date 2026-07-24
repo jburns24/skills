@@ -6,3 +6,12 @@ skills:
   ref: main
   sha: ed7e1a7b3bcc37b92b12110634e8c23fe7bd4253
   updated: '2026-07-24T05:19:10Z'
+- name: webapp-testing
+  repo: anthropics/skills
+  path: skills/webapp-testing
+  ref: main
+  sha: 1f630fdf9259cec4a14913127dfd7c3b69ef72eb
+  description: Toolkit for interacting with and testing local web applications using
+    Playwright. Supports verifying frontend functionality, debugging UI behavior,
+    capturing browser screenshots, and viewing browser logs.
+  updated: '2026-07-24T05:40:32Z'
