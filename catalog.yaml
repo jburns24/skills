@@ -11,4 +11,10 @@
 #     description: "short human note"  # optional
 #     updated: "2026-07-23T00:00:00Z"  # optional, set when sha was last resolved
 version: 1
-skills: []
+skills:
+- name: tilt-dev
+  repo: liatrio-labs/ai-prompts
+  path: skills/tilt-dev
+  ref: main
+  sha: ed7e1a7b3bcc37b92b12110634e8c23fe7bd4253
+  updated: '2026-07-24T05:19:10Z'
