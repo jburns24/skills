@@ -1,11 +1,53 @@
 version: 1
 skills:
+- name: architecture-patterns
+  repo: wshobson/agents
+  path: skills/architecture-patterns
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Architecture patterns for designing scalable systems
+  updated: '2026-07-26T14:48:46Z'
+- name: fastapi-templates
+  repo: wshobson/agents
+  path: skills/fastapi-templates
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: FastAPI project templates and scaffolding
+  updated: '2026-07-26T14:48:47Z'
+- name: python-performance-optimization
+  repo: wshobson/agents
+  path: skills/python-performance-optimization
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Python performance optimization techniques
+  updated: '2026-07-26T14:48:47Z'
+- name: systematic-debugging
+  repo: obra/superpowers
+  path: skills/systematic-debugging
+  ref: main
+  sha: 3dcbd5c4b48e02263fbf4a3c01e3fe4f81d584d9
+  description: Systematic debugging methodology
+  updated: '2026-07-26T14:48:48Z'
+- name: test-driven-development
+  repo: obra/superpowers
+  path: skills/test-driven-development
+  ref: main
+  sha: 3dcbd5c4b48e02263fbf4a3c01e3fe4f81d584d9
+  description: Test-driven development workflow
+  updated: '2026-07-26T14:48:49Z'
 - name: tilt-dev
   repo: liatrio-labs/ai-prompts
   path: skills/tilt-dev
   ref: main
   sha: ed7e1a7b3bcc37b92b12110634e8c23fe7bd4253
   updated: '2026-07-24T05:19:10Z'
+- name: typescript-advanced-types
+  repo: wshobson/agents
+  path: skills/typescript-advanced-types
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Advanced TypeScript type patterns
+  updated: '2026-07-26T14:48:48Z'
 - name: vercel-composition-patterns
   repo: vercel-labs/agent-skills
   path: skills/composition-patterns
