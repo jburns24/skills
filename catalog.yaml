@@ -1,11 +1,92 @@
 version: 1
 skills:
+- name: architecture-patterns
+  repo: wshobson/agents
+  path: plugins/backend-development/skills/architecture-patterns
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Architecture patterns for designing scalable systems (Clean Architecture,
+    Hexagonal, DDD)
+  depends:
+  - microservices-patterns
+  - cqrs-implementation
+  - saga-orchestration
+  - event-store-design
+  updated: '2026-07-26T15:14:20Z'
+- name: cqrs-implementation
+  repo: wshobson/agents
+  path: plugins/backend-development/skills/cqrs-implementation
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Implement Command Query Responsibility Segregation for scalable architectures
+  updated: '2026-07-26T15:14:27Z'
+- name: event-store-design
+  repo: wshobson/agents
+  path: plugins/backend-development/skills/event-store-design
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Design and implement event stores for event-sourced systems
+  updated: '2026-07-26T15:14:28Z'
+- name: fastapi-templates
+  repo: wshobson/agents
+  path: plugins/api-scaffolding/skills/fastapi-templates
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: FastAPI project templates and scaffolding
+  updated: '2026-07-26T15:14:51Z'
+- name: microservices-patterns
+  repo: wshobson/agents
+  path: plugins/backend-development/skills/microservices-patterns
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Design microservices architectures with service boundaries, event-driven
+    communication, and resilience patterns
+  updated: '2026-07-26T15:14:27Z'
+- name: python-performance-optimization
+  repo: wshobson/agents
+  path: plugins/python-development/skills/python-performance-optimization
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Python performance optimization techniques
+  updated: '2026-07-26T15:14:51Z'
+- name: saga-orchestration
+  repo: wshobson/agents
+  path: plugins/backend-development/skills/saga-orchestration
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Implement saga patterns for distributed transactions and cross-aggregate
+    workflows
+  depends:
+  - cqrs-implementation
+  - event-store-design
+  updated: '2026-07-26T15:14:28Z'
+- name: systematic-debugging
+  repo: obra/superpowers
+  path: skills/systematic-debugging
+  ref: main
+  sha: 3dcbd5c4b48e02263fbf4a3c01e3fe4f81d584d9
+  description: Systematic debugging methodology
+  updated: '2026-07-26T14:48:48Z'
+- name: test-driven-development
+  repo: obra/superpowers
+  path: skills/test-driven-development
+  ref: main
+  sha: 3dcbd5c4b48e02263fbf4a3c01e3fe4f81d584d9
+  description: Test-driven development workflow
+  updated: '2026-07-26T14:48:49Z'
 - name: tilt-dev
   repo: liatrio-labs/ai-prompts
   path: skills/tilt-dev
   ref: main
   sha: ed7e1a7b3bcc37b92b12110634e8c23fe7bd4253
   updated: '2026-07-24T05:19:10Z'
+- name: typescript-advanced-types
+  repo: wshobson/agents
+  path: plugins/javascript-typescript/skills/typescript-advanced-types
+  ref: main
+  sha: c4b82b0ad771190355eb8e204b1329732a18449a
+  description: Advanced TypeScript type patterns
+  updated: '2026-07-26T15:14:52Z'
 - name: vercel-composition-patterns
   repo: vercel-labs/agent-skills
   path: skills/composition-patterns
