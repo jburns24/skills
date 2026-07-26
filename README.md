@@ -53,13 +53,20 @@ uv run scripts/catalog.py add anthropics/skills --path skills/mcp-builder --ref 
 uv run scripts/catalog.py list                 # aligned table (--json for machine output)
 uv run scripts/catalog.py show mcp-builder      # full details for one entry
 uv run scripts/catalog.py update mcp-builder    # re-resolve ref → latest SHA (--all for every entry)
+uv run scripts/catalog.py edit mcp-builder --depends other-skill  # edit description/depends, no SHA change
 uv run scripts/catalog.py remove mcp-builder    # delete an entry
 uv run scripts/catalog.py validate              # schema check (non-zero exit on failure; CI-friendly)
 ```
 
 Each entry requires `name` (the unique primary key), `repo` (`owner/repo`),
-`path`, `ref`, and `sha`; `description` and `updated` are optional. Actual
-vendoring/copying is out of scope for this tool.
+`path`, `ref`, and `sha`; `description`, `depends`, and `updated` are optional.
+Actual vendoring/copying is out of scope for this tool.
+
+`depends` is a list of other catalog `name`s a skill references (e.g. "install
+X before this one"). It's informational only — every entry vendors
+independently regardless of order, so there is no build-time resolution.
+`validate` checks that every referenced name exists in the catalog and that
+no dependency cycle exists.
 
 Annotated example entry:
 
@@ -70,6 +77,7 @@ Annotated example entry:
   ref: main                 # requested branch/tag/ref
   sha: 1a2b3c4...           # resolved commit SHA (full 40-char, pinned)
   description: "short note"  # optional
+  depends: [other-skill]      # optional, names of catalog skills this one references
   updated: "2026-07-23T00:00:00Z"  # optional, set when sha was last resolved
 ```
 
