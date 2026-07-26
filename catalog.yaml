@@ -6,6 +6,20 @@ skills:
   ref: main
   sha: ed7e1a7b3bcc37b92b12110634e8c23fe7bd4253
   updated: '2026-07-24T05:19:10Z'
+- name: vercel-composition-patterns
+  repo: vercel-labs/agent-skills
+  path: skills/composition-patterns
+  ref: main
+  sha: 7c180d9044c9ae2b442b567aad4e42a28dd5ed62
+  description: Composition patterns for building AI agents on Vercel
+  updated: '2026-07-26T14:36:14Z'
+- name: vercel-react-best-practices
+  repo: vercel-labs/agent-skills
+  path: skills/react-best-practices
+  ref: main
+  sha: 7c180d9044c9ae2b442b567aad4e42a28dd5ed62
+  description: React best practices for building AI agent UIs on Vercel
+  updated: '2026-07-26T14:36:26Z'
 - name: webapp-testing
   repo: anthropics/skills
   path: skills/webapp-testing
