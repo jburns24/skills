@@ -28,7 +28,7 @@ To vendor a skill that lives in **another** GitHub repo (e.g. `anthropics/skills
 3. Open a PR that changes `catalog.yaml`. The `vendor-skills.yml` workflow copies the pinned subtree into `skills/<name>/` and commits it back onto the PR branch — reviewers approve the manifest + vendored files together.
 
 **Rules:**
-- Never hand-edit `catalog.yaml` — it round-trips through PyYAML and strips comments. Use `catalog.py add/update/remove/show/list/validate`.
+- Never hand-edit `catalog.yaml` — it round-trips through PyYAML and strips comments. Use `catalog.py add/update/edit/remove/show/list/validate`.
 - Vendoring is done by CI, not by you locally. Your job is the `catalog.yaml` change + PR.
 - `update <name>` (or `--all`) re-resolves a ref to the latest SHA; `remove <name>` drops an entry.
 - See the README "Remote skill catalog" section for the full field reference.

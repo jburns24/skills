@@ -19,7 +19,14 @@ Commands:
     list            Show all entries as an aligned table (--json for machine output)
     show <name>     Show full details for one entry
     update [name]   Re-resolve the ref to the latest SHA (--all for every entry)
+    edit <name>     Edit description/depends metadata without touching the SHA
     validate        Schema-check the manifest (non-zero exit on failure)
+
+Skills may declare `depends: [other-skill-name, ...]` — a reference for humans
+and agents reading the skill (e.g. "install X before this one"), not a build
+dependency: every entry is vendored independently regardless of order, so
+`depends` is informational only. `validate` checks that every referenced name
+exists in the catalog and that no dependency cycle exists.
 
 Runs with `uv run scripts/catalog.py ...` (PEP 723 metadata declares PyYAML),
 or under any venv with `pyyaml` installed.
@@ -37,7 +44,19 @@ DEFAULT_FILE = "catalog.yaml"
 SCHEMA_VERSION = 1
 REQUIRED_FIELDS = ("name", "repo", "path", "ref", "sha")
 # Deterministic key order on write so diffs stay clean.
-KEY_ORDER = ("name", "repo", "path", "ref", "sha", "description", "updated")
+KEY_ORDER = ("name", "repo", "path", "ref", "sha", "description", "depends", "updated")
+
+
+def parse_depends(raw):
+    """Comma-separated names -> deduped list, preserving order. Empty/None -> []."""
+    if not raw:
+        return []
+    seen = []
+    for part in raw.split(","):
+        name = part.strip()
+        if name and name not in seen:
+            seen.append(name)
+    return seen
 
 
 def run(cmd, check=True):
@@ -94,7 +113,7 @@ def load(path):
 def ordered_entry(entry):
     ordered = {}
     for key in KEY_ORDER:
-        if key in entry and entry[key] not in (None, ""):
+        if key in entry and entry[key] not in (None, "", []):
             ordered[key] = entry[key]
     return ordered
 
@@ -146,9 +165,41 @@ def cmd_add(args):
     }
     if args.description:
         entry["description"] = args.description
+    depends = parse_depends(args.depends)
+    if depends:
+        entry["depends"] = depends
     data["skills"].append(entry)
     save(args.file, data)
     print(f"added '{name}' — resolved {args.ref} → {short(sha)}")
+
+
+def cmd_edit(args):
+    data = load(args.file)
+    entry = find(data, args.name)
+    if not entry:
+        die(f"no entry named '{args.name}'")
+    if args.description is None and args.depends is None:
+        die("specify --description and/or --depends")
+
+    changed = False
+    if args.description is not None:
+        if args.description:
+            entry["description"] = args.description
+        else:
+            entry.pop("description", None)
+        changed = True
+    if args.depends is not None:
+        depends = parse_depends(args.depends)
+        if depends:
+            entry["depends"] = depends
+        else:
+            entry.pop("depends", None)
+        changed = True
+
+    if changed:
+        entry["updated"] = now_iso()
+        save(args.file, data)
+        print(f"edited '{args.name}'")
 
 
 def cmd_remove(args):
@@ -224,10 +275,40 @@ def cmd_update(args):
         save(args.file, data)
 
 
+def find_dependency_cycle(graph):
+    """DFS over {name: [depends...]}; returns a cycle path (list of names) or None."""
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color = {name: WHITE for name in graph}
+
+    def visit(name, stack):
+        color[name] = GRAY
+        stack.append(name)
+        for dep in graph.get(name, []):
+            if dep not in graph:
+                continue  # unknown ref already reported separately
+            if color[dep] == GRAY:
+                return stack[stack.index(dep):] + [dep]
+            if color[dep] == WHITE:
+                cycle = visit(dep, stack)
+                if cycle:
+                    return cycle
+        stack.pop()
+        color[name] = BLACK
+        return None
+
+    for name in graph:
+        if color[name] == WHITE:
+            cycle = visit(name, [])
+            if cycle:
+                return cycle
+    return None
+
+
 def cmd_validate(args):
     data = load(args.file)
     errors = []
     seen = set()
+    names_all = {e.get("name") for e in data["skills"] if e.get("name")}
     for i, entry in enumerate(data["skills"]):
         label = entry.get("name") or f"#{i}"
         if not isinstance(entry, dict):
@@ -248,6 +329,22 @@ def cmd_validate(args):
         if sha and not (len(sha) == 40 and all(c in "0123456789abcdef" for c in sha.lower())):
             errors.append(f"entry {label}: sha '{sha}' is not a 40-char hex commit")
 
+        depends = entry.get("depends")
+        if depends is not None:
+            if not isinstance(depends, list) or not all(isinstance(d, str) for d in depends):
+                errors.append(f"entry {label}: 'depends' must be a list of strings")
+            else:
+                for dep in depends:
+                    if name and dep == name:
+                        errors.append(f"entry {label}: depends on itself")
+                    elif dep not in names_all:
+                        errors.append(f"entry {label}: depends on unknown skill '{dep}'")
+
+    graph = {e.get("name"): e.get("depends") or [] for e in data["skills"] if e.get("name")}
+    cycle = find_dependency_cycle(graph)
+    if cycle:
+        errors.append(f"circular dependency: {' -> '.join(cycle)}")
+
     if errors:
         for e in errors:
             print(f"error: {e}", file=sys.stderr)
@@ -258,42 +355,57 @@ def cmd_validate(args):
 
 
 def build_parser():
-    # A shared parent so --file works both before and after the subcommand.
+    # Two parents so --file works both before and after the subcommand: the
+    # subparsers' copy must use SUPPRESS, or its own default silently
+    # clobbers a --file set on the top-level parser (argparse merges the
+    # subparser's namespace over the top-level one, defaults included).
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--file", default=DEFAULT_FILE, help=f"manifest path (default: {DEFAULT_FILE})")
+
+    common_sub = argparse.ArgumentParser(add_help=False)
+    common_sub.add_argument("--file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
     parser = argparse.ArgumentParser(
         description="Manage the remote skill catalog (catalog.yaml)", parents=[common]
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_add = sub.add_parser("add", parents=[common], help="resolve a ref to a SHA and append an entry")
+    p_add = sub.add_parser("add", parents=[common_sub], help="resolve a ref to a SHA and append an entry")
     p_add.add_argument("repo", help="source GitHub repo (owner/repo)")
     p_add.add_argument("--path", help="skill subpath in the source repo (default: skills/<name>)")
     p_add.add_argument("--ref", default="main", help="branch/tag/ref to resolve (default: main)")
     p_add.add_argument("--name", help="local skill name (default: last path segment or repo name)")
     p_add.add_argument("--description", help="short human note")
+    p_add.add_argument("--depends", help="comma-separated names of other catalog skills this one references")
     p_add.set_defaults(func=cmd_add)
 
-    p_remove = sub.add_parser("remove", parents=[common], help="delete an entry by name")
+    p_remove = sub.add_parser("remove", parents=[common_sub], help="delete an entry by name")
     p_remove.add_argument("name")
     p_remove.set_defaults(func=cmd_remove)
 
-    p_list = sub.add_parser("list", parents=[common], help="list all entries")
+    p_list = sub.add_parser("list", parents=[common_sub], help="list all entries")
     p_list.add_argument("--json", action="store_true", help="machine-readable output")
     p_list.set_defaults(func=cmd_list)
 
-    p_show = sub.add_parser("show", parents=[common], help="show full details for one entry")
+    p_show = sub.add_parser("show", parents=[common_sub], help="show full details for one entry")
     p_show.add_argument("name")
     p_show.add_argument("--json", action="store_true", help="machine-readable output")
     p_show.set_defaults(func=cmd_show)
 
-    p_update = sub.add_parser("update", parents=[common], help="re-resolve a ref to the latest SHA")
+    p_update = sub.add_parser("update", parents=[common_sub], help="re-resolve a ref to the latest SHA")
     p_update.add_argument("name", nargs="?", help="entry to update")
     p_update.add_argument("--all", action="store_true", help="update every entry")
     p_update.set_defaults(func=cmd_update)
 
-    p_validate = sub.add_parser("validate", parents=[common], help="schema-check the manifest")
+    p_edit = sub.add_parser("edit", parents=[common_sub], help="edit description/depends without touching the SHA")
+    p_edit.add_argument("name")
+    p_edit.add_argument("--description", help="short human note (pass '' to clear)")
+    p_edit.add_argument(
+        "--depends", help="comma-separated names of other catalog skills this one references (pass '' to clear)"
+    )
+    p_edit.set_defaults(func=cmd_edit)
+
+    p_validate = sub.add_parser("validate", parents=[common_sub], help="schema-check the manifest")
     p_validate.set_defaults(func=cmd_validate)
 
     return parser
