@@ -8,14 +8,14 @@ skills:
   updated: '2026-07-24T05:19:10Z'
 - name: vercel-composition-patterns
   repo: vercel-labs/agent-skills
-  path: skills/vercel-composition-patterns
+  path: skills/composition-patterns
   ref: main
   sha: 7c180d9044c9ae2b442b567aad4e42a28dd5ed62
   description: Composition patterns for building AI agents on Vercel
   updated: '2026-07-26T14:36:14Z'
 - name: vercel-react-best-practices
   repo: vercel-labs/agent-skills
-  path: skills/vercel-react-best-practices
+  path: skills/react-best-practices
   ref: main
   sha: 7c180d9044c9ae2b442b567aad4e42a28dd5ed62
   description: React best practices for building AI agent UIs on Vercel
