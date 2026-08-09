@@ -20,6 +20,15 @@ skills:
   sha: c4b82b0ad771190355eb8e204b1329732a18449a
   description: Implement Command Query Responsibility Segregation for scalable architectures
   updated: '2026-07-26T15:14:27Z'
+- name: domain-modeling
+  repo: mattpocock/skills
+  path: skills/engineering/domain-modeling
+  ref: main
+  sha: 84fdeffd12f2ee307994d1eb6feb48173b6e0502
+  description: Build and sharpen a project's domain model. Use when the user wants
+    to pin down domain terminology or a ubiquitous language, record an architectural
+    decision, or when another skill needs to maintain the domain model.
+  updated: '2026-08-09T21:02:07Z'
 - name: event-store-design
   repo: wshobson/agents
   path: plugins/backend-development/skills/event-store-design
@@ -34,6 +43,25 @@ skills:
   sha: c4b82b0ad771190355eb8e204b1329732a18449a
   description: FastAPI project templates and scaffolding
   updated: '2026-07-26T15:14:51Z'
+- name: grill-with-docs
+  repo: mattpocock/skills
+  path: skills/engineering/grill-with-docs
+  ref: main
+  sha: 84fdeffd12f2ee307994d1eb6feb48173b6e0502
+  description: A relentless interview to sharpen a plan or design, which also creates
+    docs (ADR's and glossary) as we go.
+  depends:
+  - grilling
+  - domain-modeling
+  updated: '2026-08-09T21:02:14Z'
+- name: grilling
+  repo: mattpocock/skills
+  path: skills/productivity/grilling
+  ref: main
+  sha: 84fdeffd12f2ee307994d1eb6feb48173b6e0502
+  description: Grill the user relentlessly about a plan, decision, or idea. Use when
+    the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+  updated: '2026-08-09T21:02:07Z'
 - name: microservices-patterns
   repo: wshobson/agents
   path: plugins/backend-development/skills/microservices-patterns
